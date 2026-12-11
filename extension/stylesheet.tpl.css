@@ -18,6 +18,16 @@
 .cu-bar-time { color: {{subtext0}}; font-size: 0.9em; font-feature-settings: "tnum"; }
 .cu-bar-sep { width: 1px; height: 14px; background-color: {{surface1}}; }
 
+/* ---- painel na lateral: empilhado e sem a folga horizontal do botão ---- */
+.panel-button.cu-vertical { -natural-hpadding: 0; -minimum-hpadding: 0; }
+.cu-vertical .cu-panel { spacing: 4px; }
+.cu-vertical .cu-panel-label { margin-left: 0; text-align: center; }
+.cu-vertical .cu-bar-rings { spacing: 6px; }
+.cu-vertical .cu-bar-group { spacing: 1px; }
+.cu-vertical .cu-bar-sep { width: 18px; height: 1px; }
+.cu-vertical .cu-bar-ring { width: 42px; height: 42px; }
+.cu-vertical .cu-bar-val { font-size: 11px; }
+
 /* ---- menu ---- */
 .cu-item { padding: 0 14px 12px; }
 .cu-item:hover, .cu-item:focus { background-color: transparent; }

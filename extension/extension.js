@@ -6,6 +6,7 @@ import St from 'gi://St';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
@@ -32,7 +33,7 @@ function makeRing(cls) {
         const cr = a.get_context();
         const [w, h] = a.get_surface_size();
         const node = a.get_theme_node();
-        const lw = Math.max(2, Math.min(w, h) * 0.13);
+        const lw = Math.max(2, Math.min(w, h) * (Math.min(w, h) > 30 && Math.min(w, h) < 60 ? 0.095 : 0.13));
         const r = Math.min(w, h) / 2 - lw / 2 - 1;
         const cx = w / 2, cy = h / 2;
         cr.setLineWidth(lw);
@@ -188,6 +189,18 @@ function dot(cls) {
     return new St.Widget({style_class: `cu-dot ${cls}`, y_align: Clutter.ActorAlign.CENTER});
 }
 
+// St.BoxLayout: `orientation` no GNOME 48+, `vertical` antes disso.
+function isBoxVertical(box) {
+    return box.orientation !== undefined ? box.orientation === Clutter.Orientation.VERTICAL : box.vertical;
+}
+
+function setBoxVertical(box, vertical) {
+    if (box.orientation !== undefined)
+        box.orientation = vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
+    else
+        box.vertical = vertical;
+}
+
 // ---------------------------------------------------------------------------
 // Indicador
 // ---------------------------------------------------------------------------
@@ -205,6 +218,7 @@ class ClaudeIndicator extends PanelMenu.Button {
 
         this._buildPanel();
         this._buildMenu();
+        this._watchPanel();
 
         const keys = ['refresh-interval', 'show-icon', 'label-format', 'value-mode', 'show-reset', 'show-pace',
             'models-visible', 'models-mode', 'models-window', 'agents-visible', 'agents-mode', 'warn-at', 'crit-at'];
@@ -226,13 +240,17 @@ class ClaudeIndicator extends PanelMenu.Button {
             style_class: 'system-status-icon',
         });
         box.add_child(this._panelIcon);
+        this._panelBox = box;
 
         // formato novo: anéis + valor + tempo
         this._ringsBox = new St.BoxLayout({style_class: 'cu-bar-rings', y_align: Clutter.ActorAlign.CENTER});
         this._barRings = [];
+        this._barGroups = [];
         for (let i = 0; i < 2; i++) {
-            if (i === 1)
-                this._ringsBox.add_child(new St.Widget({style_class: 'cu-bar-sep', y_align: Clutter.ActorAlign.CENTER}));
+            if (i === 1) {
+                this._barSep = new St.Widget({style_class: 'cu-bar-sep', y_align: Clutter.ActorAlign.CENTER});
+                this._ringsBox.add_child(this._barSep);
+            }
             const g = new St.BoxLayout({style_class: 'cu-bar-group', y_align: Clutter.ActorAlign.CENTER});
             const ring = makeRing('cu-bar-ring');
             ring.x_expand = false;
@@ -241,12 +259,16 @@ class ClaudeIndicator extends PanelMenu.Button {
             const val = label('—', 'cu-bar-val');
             const tri = label('▲', 'cu-bar-tri');
             const time = label('', 'cu-bar-time');
-            g.add_child(ring);
+            // na lateral o valor entra no anel (ver _syncOrientation)
+            const dial = new St.Widget({layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.CENTER});
+            dial.add_child(ring);
+            g.add_child(dial);
             g.add_child(val);
             g.add_child(tri);
             g.add_child(time);
             this._ringsBox.add_child(g);
-            this._barRings.push({ring, val, tri, time});
+            this._barRings.push({ring, dial, val, tri, time});
+            this._barGroups.push(g);
         }
         box.add_child(this._ringsBox);
 
@@ -254,6 +276,69 @@ class ClaudeIndicator extends PanelMenu.Button {
         this._panelLabel = label('…', 'cu-panel-label');
         box.add_child(this._panelLabel);
         this.add_child(box);
+    }
+
+    // ------------------------------------------------------------------ orientação
+    /** Painel na lateral (ex.: Dash to Panel, ligado antes ou depois de nós): empilha o conteúdo da barra. */
+    _watchPanel() {
+        this._vertical = false;
+        this._orientId = 0;
+        // o Dash to Panel também mexe nestas caixas; enquanto o painel for vertical, continuam empilhadas
+        for (const b of this._barBoxes()) {
+            for (const sig of ['notify::orientation', 'notify::vertical']) {
+                b.connect(sig, () => {
+                    if (this._vertical && !isBoxVertical(b))
+                        setBoxVertical(b, true);
+                });
+            }
+        }
+        Main.panel.connectObject('notify::allocation', () => this._queueOrientation(), this);
+        this._syncOrientation();
+    }
+
+    _barBoxes() {
+        return [this._panelBox, this._ringsBox, ...this._barGroups];
+    }
+
+    // mudar o layout no meio de uma alocação não pode; fica para o próximo ocioso
+    _queueOrientation() {
+        if (this._orientId)
+            return;
+        this._orientId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._orientId = 0;
+            this._syncOrientation();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _syncOrientation() {
+        // a alocação, não width/height: com relayout pendente esses devolvem o tamanho preferido (horizontal)
+        const alloc = Main.panel.get_allocation_box();
+        const v = L.isVerticalPanel(alloc.get_width(), alloc.get_height());
+        if (v === this._vertical)
+            return;
+        this._vertical = v;
+        this[v ? 'add_style_class_name' : 'remove_style_class_name']('cu-vertical');
+        for (const b of this._barBoxes())
+            setBoxVertical(b, v);
+        const align = v ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
+        const labels = [this._panelLabel, ...this._barRings.flatMap(r => [r.val, r.tri, r.time])];
+        for (const a of [this._panelBox, this._panelIcon, this._barSep, ...this._barGroups, ...this._barRings.map(r => r.ring), ...labels])
+            a.x_align = align;
+        for (const l of labels) {
+            l.clutter_text.ellipsize = v ? Pango.EllipsizeMode.NONE : Pango.EllipsizeMode.END;
+            l.clutter_text.line_alignment = v ? Pango.Alignment.CENTER : Pango.Alignment.LEFT;
+        }
+        for (const {dial, val, tri} of this._barRings) {
+            dial.x_align = align;
+            val.get_parent().remove_child(val);
+            if (v)
+                dial.add_child(val);
+            else
+                tri.get_parent().insert_child_below(val, tri);
+            val.y_align = Clutter.ActorAlign.CENTER;
+        }
+        this._render();
     }
 
     // ------------------------------------------------------------------ popup
@@ -557,7 +642,8 @@ class ClaudeIndicator extends PanelMenu.Button {
                 w.ring.queue_repaint();
             });
         } else {
-            this._panelLabel.text = L.legacyBar({session, week, cfg, nowMs});
+            const text = L.legacyBar({session, week, cfg, nowMs});
+            this._panelLabel.text = this._vertical ? L.stackText(text) : text;
             this._panelLabel.style_class = `cu-panel-label cu-${L.worstLevel(levels)}`;
         }
     }
@@ -693,6 +779,11 @@ class ClaudeIndicator extends PanelMenu.Button {
             this._cdTimer = 0;
         }
         this._settings.disconnectObject(this);
+        Main.panel.disconnectObject(this);
+        if (this._orientId) {
+            GLib.source_remove(this._orientId);
+            this._orientId = 0;
+        }
         super.destroy();
     }
 });

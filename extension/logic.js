@@ -227,6 +227,17 @@ export function worstLevel(levels) {
     return levels.includes('crit') ? 'crit' : levels.includes('warn') ? 'warn' : 'ok';
 }
 
+// ---- painel na lateral ----
+
+export function isVerticalPanel(width, height) {
+    return width > 0 && height > width;
+}
+
+/** Empilha o texto dos formatos antigos: espaços e '·' viram quebra de linha; nada é encurtado. */
+export function stackText(text) {
+    return String(text ?? '').split(/[\s·]+/).filter(Boolean).join('\n');
+}
+
 /** Limites coerentes: crítico sempre abaixo do atenção. */
 export function clampThresholds(warn, crit) {
     let w = Math.max(5, Math.min(95, Math.round(warn)));

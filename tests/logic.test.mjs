@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
     shown, level, countdown, countdownLegacy, pace, paceAlert, paceText, fmtTokens, agoLabel, planLabel,
     slotLabel, cumulative, modelRows, agentsView, barRings, legacyBar, worstLevel, clampThresholds,
-    SESSION_SEC, WEEK_SEC,
+    SESSION_SEC, WEEK_SEC, isVerticalPanel, stackText,
 } from '../extension/logic.js';
 
 test('shown: restante (padrão) e usado', () => {
@@ -243,4 +243,13 @@ test('ticker: se o disparo anterior não abriu a sessão, para de insistir', () 
     // com sessão ativa o problema deixou de existir (quem zera o contador é a extensão)
     const ativa = fresh({session: {pct: 3, reset_at: new Date(at(12)).toISOString()}});
     assert.equal(tickerDecision({...base, data: ativa, strikes: 1}).reason, 'active');
+});
+
+test('painel na lateral: detecta pela proporção e empilha sem encurtar', () => {
+    assert.equal(isVerticalPanel(64, 1080), true);
+    assert.equal(isVerticalPanel(1920, 32), false);
+    assert.equal(isVerticalPanel(0, 0), false);
+    assert.equal(stackText('S 80% 4h38m · W 60% 6d11h'), 'S\n80%\n4h38m\nW\n60%\n6d11h');
+    assert.equal(stackText('▓▓▓░░ 60% · S —'), '▓▓▓░░\n60%\nS\n—');
+    assert.equal(stackText('—'), '—');
 });
