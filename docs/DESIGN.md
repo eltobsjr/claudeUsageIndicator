@@ -98,3 +98,9 @@ Os popups da família passam a ser feitos de **blocos de vidro**, sem mudar a pa
 - O St não aceita `:not()`; use a regra base e sobreponha com `:checked`/`:hover`.
 - Itens nativos do GNOME (`PopupMenuItem`, interruptores, submenus) recebem o vidro pela extensão `eltob-shell`, não pela extensão do indicador.
 - Referência visual: artefato "Popups em vidro" e "Antes e depois" (capturas em `docs/popup-vidro.png` de cada repositório).
+
+### Ícones e títulos do desenho (2026-12-12)
+
+- Títulos de seção e de cartão em CAIXA ALTA: o St não tem `text-transform`, então o JS passa o texto por `toLocaleUpperCase()`.
+- Ícones de traço: o St recolore ícones `-symbolic.svg` preenchendo as formas, então traço puro vira mancha. O conjunto do desenho foi vetorizado (traço → contorno preenchido, com `potrace`) em `icons/glass/*-symbolic.svg` e entra por `glassicons.js` (`gi(nome-do-tema)` devolve o arquivo; o que não tem par segue o tema).
+- Moldura de todos os popups: regra `.popup-menu-content` no `eltob-shell` (mantle a 0,92, raio 24, borda 1 px).

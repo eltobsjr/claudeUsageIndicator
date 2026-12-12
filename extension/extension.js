@@ -66,42 +66,30 @@ function makeCumChart(slots, kind) {
         const cr = a.get_context();
         const [w, h] = a.get_surface_size();
         const node = a.get_theme_node();
-        const pl = 30, pr = 8, pt = 8, pb = 16, n = slots.length;
+        // desenho "vidro": sem eixos nem rótulos, área suave sob o total e linhas finas
+        const pl = 0, pr = 0, pt = 4, pb = 2, n = slots.length;
         const X = i => pl + (w - pl - pr) * (n > 1 ? i / (n - 1) : 0);
         const mx = cum.max || 1;
         const Y = v => pt + (h - pt - pb) * (1 - v / mx);
-        cr.setFontSize(9);
-        setColor(cr, node.get_color('-cu-grid'));
-        cr.setLineWidth(1);
-        cr.moveTo(pl, Y(0));
-        cr.lineTo(w - pr, Y(0));
-        cr.stroke();
-        setColor(cr, node.get_color('-cu-label'));
-        cr.moveTo(0, pt + 7);
-        cr.showText(L.fmtTokens(cum.max));
-        cr.moveTo(0, Y(0) + 3);
-        cr.showText('0');
-        slots.forEach((s, i) => {
-            const lab = kind === 'week' ? L.slotLabel(s, 'week').split(' ')[0] : (i % 2 === 0 ? L.slotLabel(s, 'session') : '');
-            if (!lab)
-                return;
-            cr.moveTo(X(i) - 8, h - 3);
-            cr.showText(lab);
-        });
         const colors = {S: '-cu-s', H: '-cu-h', O: '-cu-o', T: '-cu-t'};
+        const tot = cum.series.T;
+        if (tot.length > 1) {
+            const c = node.get_color(colors.T);
+            cr.setSourceRGBA(c.red / 255, c.green / 255, c.blue / 255, 0.12);
+            cr.moveTo(X(tot[0][0]), Y(0));
+            tot.forEach(([i, v]) => cr.lineTo(X(i), Y(v)));
+            cr.lineTo(X(tot[tot.length - 1][0]), Y(0));
+            cr.closePath();
+            cr.fill();
+        }
         for (const k of ['T', 'S', 'H', 'O']) {
             const pts = cum.series[k];
-            if (!pts.length || (k !== 'T' && pts[pts.length - 1][1] === 0))
+            if (!pts.length)
                 continue;
             setColor(cr, node.get_color(colors[k]));
-            cr.setLineWidth(k === 'T' ? 1.2 : 2);
-            cr.setDash(k === 'T' ? [3, 3] : [], 0);
+            cr.setLineWidth(1.6);
             pts.forEach(([i, v], j) => (j === 0 ? cr.moveTo(X(i), Y(v)) : cr.lineTo(X(i), Y(v))));
             cr.stroke();
-            cr.setDash([], 0);
-            const [li, lv] = pts[pts.length - 1];
-            cr.arc(X(li), Y(lv), 2.6, 0, 2 * Math.PI);
-            cr.fill();
         }
         cr.$dispose();
     });
@@ -351,7 +339,7 @@ class ClaudeIndicator extends PanelMenu.Button {
         // cabeçalho
         const head = new St.BoxLayout({style_class: 'cu-head'});
         const av = new St.Bin({style_class: 'cu-avatar', y_align: Clutter.ActorAlign.CENTER, child: new St.Icon({
-            gicon: Gio.icon_new_for_string(GLib.build_filenamev([this._ext.path, 'icons', 'claude-symbolic.svg'])),
+            gicon: Gio.icon_new_for_string(GLib.build_filenamev([this._ext.path, 'icons', 'chat-symbolic.svg'])),
             style_class: 'cu-avatar-icon',
         })});
         const titles = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'cu-titles'});
@@ -399,7 +387,7 @@ class ClaudeIndicator extends PanelMenu.Button {
 
     _makeCard(title) {
         const box = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'cu-card cu-off'});
-        const t = label(title, 'cu-card-title', {x_align: Clutter.ActorAlign.CENTER});
+        const t = label(title.toLocaleUpperCase(), 'cu-card-title', {x_align: Clutter.ActorAlign.CENTER});
         const wrap = new St.Widget({style_class: 'cu-gauge', layout_manager: new Clutter.BinLayout(), x_align: Clutter.ActorAlign.CENTER});
         const ring = makeRing('cu-gauge-ring');
         const center = new St.BoxLayout({vertical: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
@@ -421,7 +409,7 @@ class ClaudeIndicator extends PanelMenu.Button {
     _makeSection(title) {
         const box = new St.BoxLayout({vertical: true, style_class: 'cu-section'});
         const head = new St.BoxLayout({style_class: 'cu-section-head'});
-        head.add_child(label(title, 'cu-section-title', {x_expand: true}));
+        head.add_child(label(title.toLocaleUpperCase(), 'cu-section-title', {x_expand: true}));
         const note = label('', 'cu-section-note');
         head.add_child(note);
         const body = new St.BoxLayout({vertical: true, style_class: 'cu-section-body'});

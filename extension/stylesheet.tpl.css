@@ -78,11 +78,11 @@
 .cu-row-val-wide { min-width: 92px; }
 
 /* gráficos (cores por propriedades -cu-*) */
-.cu-chart { height: 100px; -cu-s: {{lavender}}; -cu-h: {{teal}}; -cu-o: {{peach}}; -cu-t: {{text}}; -cu-grid: rgba({{overlay1.rgb}}, 0.45); -cu-label: {{subtext0}}; }
+.cu-chart { height: 64px; -cu-s: {{lavender}}; -cu-h: {{teal}}; -cu-o: {{peach}}; -cu-t: {{text}}; -cu-grid: rgba({{overlay1.rgb}}, 0.45); -cu-label: {{subtext0}}; }
 .cu-mbar { height: 6px; min-width: 60px; -cu-track: rgba({{overlay1.rgb}}, 0.25); -cu-cc: {{lavender}}; -cu-ob: {{blue}}; }
 .cu-donut { width: 88px; height: 88px; margin-right: 10px;
   -cu-a0: {{lavender}}; -cu-a1: {{blue}}; -cu-a2: {{teal}}; -cu-a3: {{peach}}; -cu-a4: {{mauve}}; -cu-a5: {{overlay1}};
-  -cu-hole: {{base}}; -cu-label-strong: {{text}}; }
+  -cu-hole: {{mantle}}; -cu-label-strong: {{text}}; }
 .cu-donut-row { spacing: 4px; }
 .cu-donut-legend { spacing: 2px; }
 .cu-legend { spacing: 5px; margin-top: 4px; }
