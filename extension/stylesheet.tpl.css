@@ -34,26 +34,26 @@
 .cu-root { width: 340px; spacing: 0; }
 
 /* cabeçalho */
-.cu-head { spacing: 10px; padding: 10px 0 8px; }
-.cu-avatar { width: 38px; height: 38px; border-radius: 12px; background-color: rgba({{blue.rgb}}, 0.16); color: {{blue}}; }
+.cu-head { spacing: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
+.cu-avatar { width: 38px; height: 38px; border-radius: 12px; background-color: rgba({{crust.rgb}}, 0.55); color: {{accent}}; }
 .cu-avatar-icon { icon-size: 20px; }
 .cu-titles { spacing: 1px; }
 .cu-title { font-weight: 800; font-size: 1.1em; color: {{text}}; }
 .cu-sub { font-size: 0.82em; color: {{subtext0}}; font-feature-settings: "tnum"; }
-.cu-pill { font-size: 0.72em; font-weight: 800; padding: 3px 10px; border-radius: 100px; color: {{accent_ink}}; background-color: {{accent}}; }
+.cu-pill { font-size: 0.72em; font-weight: 800; padding: 3px 10px; border-radius: 100px; color: {{accent_ink}}; background-gradient-start: {{accent}}; background-gradient-end: {{lavender}}; background-gradient-direction: horizontal; }
 .cu-status { font-size: 0.88em; color: {{yellow}}; padding: 2px 0 6px; }
 
 /* anéis e cards que acompanham o estado */
 .cu-rings { spacing: 10px; margin-top: 4px; }
-.cu-card { padding: 12px 8px; border-radius: 12px; spacing: 6px; background-color: rgba({{surface0.rgb}}, 0.45); border: 1px solid transparent; }
-.cu-card-title { font-size: 0.78em; font-weight: 700; color: {{lavender}}; }
+.cu-card { padding: 12px 8px; border-radius: 16px; spacing: 6px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
+.cu-card-title { font-size: 0.78em; font-weight: 800; color: {{lavender}}; }
 .cu-gauge { width: 84px; height: 84px; }
 .cu-gauge-ring { -cu-arc: {{green}}; -cu-track: rgba({{overlay1.rgb}}, 0.28); -cu-tick: {{text}}; }
 .cu-gauge-val { font-weight: 800; font-size: 1.25em; font-feature-settings: "tnum"; color: {{text}}; }
 .cu-gauge-cap { font-size: 0.55em; font-weight: 700; color: {{subtext0}}; }
 .cu-card-reset { font-size: 0.8em; color: {{subtext0}}; font-feature-settings: "tnum"; }
-.cu-chip { font-size: 0.78em; font-weight: 700; padding: 2px 8px; border-radius: 100px; color: {{yellow}}; background-color: rgba({{yellow.rgb}}, 0.18); }
-.cu-card.cu-ok   { background-color: rgba({{green.rgb}}, 0.12);  border-color: rgba({{green.rgb}}, 0.42); }
+.cu-chip { font-size: 0.78em; font-weight: 800; padding: 2px 9px; border-radius: 100px; color: {{yellow}}; background-color: rgba({{yellow.rgb}}, 0.18); }
+.cu-card.cu-ok   { background-color: rgba({{green.rgb}}, 0.10);  border-color: rgba({{green.rgb}}, 0.38); }
 .cu-card.cu-warn { background-color: rgba({{yellow.rgb}}, 0.13); border-color: rgba({{yellow.rgb}}, 0.48); }
 .cu-card.cu-crit { background-color: rgba({{red.rgb}}, 0.14);    border-color: rgba({{red.rgb}}, 0.52); }
 .cu-card.cu-ok .cu-card-title   { color: {{green}}; }
@@ -65,7 +65,7 @@
 .cu-hint { font-size: 0.78em; color: {{overlay1}}; margin-top: 4px; }
 
 /* seções */
-.cu-section { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background-color: rgba({{surface0.rgb}}, 0.45); }
+.cu-section { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
 .cu-section-head { spacing: 8px; margin-bottom: 4px; }
 .cu-section-title { font-size: 0.72em; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: {{lavender}}; }
 .cu-section-note { font-size: 0.78em; color: {{subtext0}}; }
@@ -82,7 +82,7 @@
 .cu-mbar { height: 6px; min-width: 60px; -cu-track: rgba({{overlay1.rgb}}, 0.25); -cu-cc: {{lavender}}; -cu-ob: {{blue}}; }
 .cu-donut { width: 88px; height: 88px; margin-right: 10px;
   -cu-a0: {{lavender}}; -cu-a1: {{blue}}; -cu-a2: {{teal}}; -cu-a3: {{peach}}; -cu-a4: {{mauve}}; -cu-a5: {{overlay1}};
-  -cu-hole: {{mantle}}; -cu-label-strong: {{text}}; }
+  -cu-hole: {{base}}; -cu-label-strong: {{text}}; }
 .cu-donut-row { spacing: 4px; }
 .cu-donut-legend { spacing: 2px; }
 .cu-legend { spacing: 5px; margin-top: 4px; }
@@ -95,6 +95,6 @@
 
 /* rodapé */
 .cu-foot { spacing: 6px; margin-top: 10px; }
-.cu-btn { padding: 5px 11px; border-radius: 8px; font-weight: 700; color: {{text}}; background-color: {{surface0}}; border: 2px solid transparent; text-align: center; }
-.cu-btn:hover { background-color: {{surface1}}; }
+.cu-btn { padding: 7px 12px; border-radius: 12px; font-weight: 700; color: {{text}}; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); text-align: center; }
+.cu-btn:hover { background-color: rgba({{surface1.rgb}}, 0.85); }
 .cu-btn:focus { border-color: {{accent}}; }

@@ -80,3 +80,21 @@ números em destaque. Números que mudam usam `font-feature-settings: "tnum"`.
 com as seções Instalação, Uso, Configurações, Desenvolvimento, Licença.
 `metadata.json` com `uuid name description version-name shell-version url` (e `settings-schema`/`gettext-domain`).
 `CLAUDE.md`, `memory/` e pastas de notas pessoais ficam no `.gitignore`.
+
+## Vidro (popups) — adicionado em 2026-12-12
+
+Os popups da família passam a ser feitos de **blocos de vidro**, sem mudar a paleta nem o acento:
+
+| Camada | Fundo | Borda | Raio |
+|---|---|---|---|
+| Moldura do popup (quando a extensão a controla) | `mantle` a 0,92 | 1 px `text` a 0,10 | 24 px |
+| Bloco (cabeçalho, seção, cartão, botão grande) | `base` a 0,72 | 1 px `text` a 0,10 | 16 px |
+| Sub-chip (trilho de seletor, linha de lista, avatar) | `crust` a 0,55 | nenhuma | 12 px |
+| Pílulas | token do estado a 0,18 | nenhuma | 100 px |
+
+- O gradiente `accent → lavender` (`background-gradient-*` no St) só vale para o que está ligado ou em foco (pílula do plano, botão principal).
+- Estado continua em verde, amarelo e vermelho dentro do bloco, nunca no acento. Identidades de perfil (Nitro) ficam como estão.
+- Os textos não encolhem nem ganham `letter-spacing` dentro de cartões estreitos (os títulos cortavam com reticências).
+- O St não aceita `:not()`; use a regra base e sobreponha com `:checked`/`:hover`.
+- Itens nativos do GNOME (`PopupMenuItem`, interruptores, submenus) recebem o vidro pela extensão `eltob-shell`, não pela extensão do indicador.
+- Referência visual: artefato "Popups em vidro" e "Antes e depois" (capturas em `docs/popup-vidro.png` de cada repositório).
