@@ -23,10 +23,12 @@
 .cu-vertical .cu-panel { spacing: 4px; }
 .cu-vertical .cu-panel-label { margin-left: 0; text-align: center; }
 .cu-vertical .cu-bar-rings { spacing: 6px; }
+.cu-vertical .cu-bar-time { font-size: 11px; }
+.cu-vertical .cu-panel > .system-status-icon { icon-size: 16px; color: {{text}}; }
 .cu-vertical .cu-bar-group { spacing: 1px; }
-.cu-vertical .cu-bar-sep { width: 18px; height: 1px; }
-.cu-vertical .cu-bar-ring { width: 42px; height: 42px; }
-.cu-vertical .cu-bar-val { font-size: 11px; }
+.cu-vertical .cu-bar-sep { width: 28px; height: 1px; }
+.cu-vertical .cu-bar-ring { width: 50px; height: 50px; }
+.cu-vertical .cu-bar-val { font-size: 13px; }
 
 /* ---- menu ---- */
 .cu-item { padding: 0 14px 12px; }
@@ -40,7 +42,7 @@
 .cu-titles { spacing: 1px; }
 .cu-title { font-weight: 800; font-size: 1.1em; color: {{text}}; }
 .cu-sub { font-size: 0.82em; color: {{subtext0}}; font-feature-settings: "tnum"; }
-.cu-pill { font-size: 0.72em; font-weight: 800; padding: 3px 10px; border-radius: 100px; color: {{accent_ink}}; background-gradient-start: {{accent}}; background-gradient-end: {{lavender}}; background-gradient-direction: horizontal; }
+.cu-pill { font-size: 0.72em; font-weight: 800; padding: 3px 10px; border-radius: 100px; color: {{accent_ink}}; background-color: {{accent}}; }
 .cu-status { font-size: 0.88em; color: {{yellow}}; padding: 2px 0 6px; }
 
 /* anéis e cards que acompanham o estado */
@@ -53,9 +55,8 @@
 .cu-gauge-cap { font-size: 0.55em; font-weight: 700; color: {{subtext0}}; }
 .cu-card-reset { font-size: 0.8em; color: {{subtext0}}; font-feature-settings: "tnum"; }
 .cu-chip { font-size: 0.78em; font-weight: 800; padding: 2px 9px; border-radius: 100px; color: {{yellow}}; background-color: rgba({{yellow.rgb}}, 0.18); }
-.cu-card.cu-ok   { background-color: rgba({{green.rgb}}, 0.10);  border-color: rgba({{green.rgb}}, 0.38); }
-.cu-card.cu-warn { background-color: rgba({{yellow.rgb}}, 0.13); border-color: rgba({{yellow.rgb}}, 0.48); }
-.cu-card.cu-crit { background-color: rgba({{red.rgb}}, 0.14);    border-color: rgba({{red.rgb}}, 0.52); }
+/* cartões neutros como os demais; a cor do estado fica no anel e no título */
+.cu-card-hint { margin-top: 2px; font-size: 0.72em; }
 .cu-card.cu-ok .cu-card-title   { color: {{green}}; }
 .cu-card.cu-warn .cu-card-title { color: {{yellow}}; }
 .cu-card.cu-crit .cu-card-title { color: {{red}}; }

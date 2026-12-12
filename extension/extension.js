@@ -73,6 +73,21 @@ function makeCumChart(slots, kind) {
         const Y = v => pt + (h - pt - pb) * (1 - v / mx);
         const colors = {S: '-cu-s', H: '-cu-h', O: '-cu-o', T: '-cu-t'};
         const tot = cum.series.T;
+        // o resto da janela ainda não aconteceu: trilho fino até o fim e uma marca tracejada em "agora"
+        const grid = node.get_color('-cu-grid');
+        cr.setSourceRGBA(grid.red / 255, grid.green / 255, grid.blue / 255, 0.5);
+        cr.setLineWidth(1);
+        cr.moveTo(0, Y(0) - 0.5);
+        cr.lineTo(w, Y(0) - 0.5);
+        cr.stroke();
+        if (tot.length) {
+            const nx = Math.round(X(tot[tot.length - 1][0])) + 0.5;
+            cr.setDash([3, 3], 0);
+            cr.moveTo(nx, pt);
+            cr.lineTo(nx, h - pb);
+            cr.stroke();
+            cr.setDash([], 0);
+        }
         if (tot.length > 1) {
             const c = node.get_color(colors.T);
             cr.setSourceRGBA(c.red / 255, c.green / 255, c.blue / 255, 0.12);
@@ -364,9 +379,11 @@ class ClaudeIndicator extends PanelMenu.Button {
         for (const c of this._cards)
             rings.add_child(c.box);
         this._root.add_child(rings);
-        this._paceHint = label('', 'cu-hint');
+        // a nota do traço branco fica dentro do cartão da sessão, embaixo do "reinicia em"
+        this._paceHint = label('', 'cu-hint cu-card-hint', {x_align: Clutter.ActorAlign.CENTER});
         this._paceHint.clutter_text.set_line_wrap(true);
-        this._root.add_child(this._paceHint);
+        this._paceHint.clutter_text.set_line_alignment(Pango.Alignment.CENTER);
+        this._cards[0].box.add_child(this._paceHint);
 
         // blocos dinâmicos
         this._modelsBlock = this._makeSection(_('Consumo por modelo'));
@@ -672,8 +689,8 @@ class ClaudeIndicator extends PanelMenu.Button {
                 hints.push(`${i === 0 ? _('Sessão') : _('Semana')}: ${_('acaba em ≈ %s').format(L.countdown(p.emptyInSec))}`);
         });
         this._paceHint.text = hints.length
-            ? `${_('Traço branco = onde deveria estar.')} ${hints.join(' · ')} (${_('estimativa')})`
-            : _('Traço branco = onde deveria estar.');
+            ? `${_('Traço branco: onde deveria estar.')} ${hints.join(' · ')} (${_('estimativa')})`
+            : _('Traço branco: onde deveria estar.');
     }
 
     _renderModels(cfg, cons) {
