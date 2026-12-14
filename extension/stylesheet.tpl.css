@@ -2,20 +2,21 @@
 
 /* ---- barra superior ---- */
 .cu-panel { spacing: 6px; }
-.cu-panel-label { font-feature-settings: "tnum"; font-weight: 700; font-size: 0.95em; margin-left: 2px; }
+.cu-panel-label { font-family: "JetBrains Mono", monospace; font-feature-settings: "tnum"; font-weight: 700; font-size: 13px; margin-left: 2px; }
 .cu-panel-label.cu-warn { color: {{yellow}}; }
 .cu-panel-label.cu-crit { color: {{red}}; }
 .cu-bar-rings { spacing: 8px; }
 .cu-bar-group { spacing: 5px; }
-.cu-bar-ring { width: 18px; height: 18px; -cu-arc: {{green}}; -cu-track: rgba({{overlay1.rgb}}, 0.30); -cu-tick: {{text}}; }
+.cu-bar-ring { width: 18px; height: 18px; -cu-arc: {{green}}; -cu-track: {{surface1}}; -cu-tick: {{text}}; }
 .cu-bar-ring.cu-warn { -cu-arc: {{yellow}}; }
 .cu-bar-ring.cu-crit { -cu-arc: {{red}}; }
-.cu-bar-ring.cu-off { -cu-arc: {{overlay1}}; }
-.cu-bar-val { font-weight: 800; font-feature-settings: "tnum"; }
+.cu-bar-ring.cu-off { -cu-arc: {{subtext0}}; }
+.cu-bar-val { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 13px; font-feature-settings: "tnum"; color: {{text}}; }
 .cu-bar-val.cu-warn { color: {{yellow}}; }
 .cu-bar-val.cu-crit { color: {{red}}; }
-.cu-bar-tri { color: {{yellow}}; font-size: 0.8em; }
-.cu-bar-time { color: {{subtext0}}; font-size: 0.9em; font-feature-settings: "tnum"; }
+.cu-bar-tri { color: {{yellow}}; font-size: 12px; }
+.cu-bar-time { font-family: "JetBrains Mono", monospace; color: {{subtext0}}; font-size: 10px; font-weight: 700; letter-spacing: 0.4px; font-feature-settings: "tnum"; }
+.cu-bar-time.cu-warn { color: {{yellow}}; }
 .cu-bar-sep { width: 1px; height: 14px; background-color: {{surface1}}; }
 
 /* ---- painel na lateral: empilhado e sem a folga horizontal do botão ---- */
@@ -23,79 +24,79 @@
 .cu-vertical .cu-panel { spacing: 4px; }
 .cu-vertical .cu-panel-label { margin-left: 0; text-align: center; }
 .cu-vertical .cu-bar-rings { spacing: 6px; }
-.cu-vertical .cu-bar-time { font-size: 11px; }
-.cu-vertical .cu-panel > .system-status-icon { icon-size: 16px; color: {{text}}; }
+.cu-vertical .cu-bar-time { font-size: 10px; }
+.cu-vertical .cu-panel > .system-status-icon { icon-size: 18px; color: {{text}}; }
+.cu-panel > .system-status-icon { icon-size: 18px; }
 .cu-vertical .cu-bar-group { spacing: 1px; }
-.cu-vertical .cu-bar-sep { width: 28px; height: 1px; }
-.cu-vertical .cu-bar-ring { width: 50px; height: 50px; }
-.cu-vertical .cu-bar-val { font-size: 13px; }
+.cu-vertical .cu-bar-sep { width: 32px; height: 1px; background-color: rgba({{text.rgb}}, 0.12); }
+.cu-vertical .cu-bar-ring { width: 40px; height: 40px; }
+.cu-vertical .cu-bar-val { font-size: 13px; font-weight: 700; }
 
 /* ---- menu ---- */
-.cu-item { padding: 0 14px 12px; }
+.cu-item { padding: 0; }
 .cu-item:hover, .cu-item:focus { background-color: transparent; }
-.cu-root { width: 340px; spacing: 0; }
+.cu-root { width: 306px; spacing: 0; }  /* 340 px no total: o quadro do popup soma 16 de padding e 1 de borda de cada lado */
 
 /* cabeçalho */
-.cu-head { spacing: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
-.cu-avatar { width: 38px; height: 38px; border-radius: 12px; background-color: rgba({{crust.rgb}}, 0.55); color: {{accent}}; }
-.cu-avatar-icon { icon-size: 20px; }
+.cu-head { spacing: 12px; padding: 0 4px 4px; margin-bottom: 0; }
+.cu-avatar { width: 36px; height: 36px; border-radius: 12px; background-color: rgba({{blue.rgb}}, 0.16); color: {{blue}}; }
+.cu-avatar-icon { icon-size: 18px; color: {{blue}}; }
 .cu-titles { spacing: 1px; }
-.cu-title { font-weight: 800; font-size: 1.1em; color: {{text}}; }
-.cu-sub { font-size: 0.82em; color: {{subtext0}}; font-feature-settings: "tnum"; }
-.cu-pill { font-size: 0.72em; font-weight: 800; padding: 3px 10px; border-radius: 100px; color: {{accent_ink}}; background-color: {{accent}}; }
-.cu-status { font-size: 0.88em; color: {{yellow}}; padding: 2px 0 6px; }
+.cu-title { font-weight: 700; font-size: 15px; color: {{text}}; }
+.cu-sub { font-size: 12px; font-weight: 400; color: {{subtext0}}; font-feature-settings: "tnum"; }
+.cu-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{blue}}; background-color: rgba({{blue.rgb}}, 0.16); }
+.cu-status { font-size: 12px; color: {{yellow}}; padding: 2px 0 6px; }
 
 /* anéis e cards que acompanham o estado */
-.cu-rings { spacing: 10px; margin-top: 4px; }
-.cu-card { padding: 12px 8px; border-radius: 16px; spacing: 6px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
-.cu-card-title { font-size: 0.78em; font-weight: 800; color: {{lavender}}; }
-.cu-gauge { width: 84px; height: 84px; }
-.cu-gauge-ring { -cu-arc: {{green}}; -cu-track: rgba({{overlay1.rgb}}, 0.28); -cu-tick: {{text}}; }
-.cu-gauge-val { font-weight: 800; font-size: 1.25em; font-feature-settings: "tnum"; color: {{text}}; }
-.cu-gauge-cap { font-size: 0.55em; font-weight: 700; color: {{subtext0}}; }
-.cu-card-reset { font-size: 0.8em; color: {{subtext0}}; font-feature-settings: "tnum"; }
-.cu-chip { font-size: 0.78em; font-weight: 800; padding: 2px 9px; border-radius: 100px; color: {{yellow}}; background-color: rgba({{yellow.rgb}}, 0.18); }
+.cu-rings { spacing: 8px; margin-top: 0; }
+.cu-card { width: 123px; padding: 12px; border-radius: 16px; spacing: 8px; background-color: rgba({{surface0.rgb}}, 0.5); border: 1px solid rgba({{text.rgb}}, 0.10); }
+.cu-card-title { font-size: 11px; font-weight: 700; color: {{subtext0}}; }
+.cu-gauge { width: 72px; height: 72px; }
+.cu-gauge-ring { -cu-arc: {{green}}; -cu-track: {{surface1}}; -cu-tick: {{text}}; }
+.cu-gauge-val { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 22px; font-feature-settings: "tnum"; color: {{text}}; }
+.cu-gauge-cap { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; color: {{subtext0}}; }
+.cu-card-reset { font-size: 12px; color: {{subtext0}}; font-feature-settings: "tnum"; }
+.cu-chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{yellow}}; background-color: rgba({{yellow.rgb}}, 0.16); }
 /* cartões neutros como os demais; a cor do estado fica no anel e no título */
-.cu-card-hint { margin-top: 2px; font-size: 0.72em; }
-.cu-card.cu-ok .cu-card-title   { color: {{green}}; }
-.cu-card.cu-warn .cu-card-title { color: {{yellow}}; }
-.cu-card.cu-crit .cu-card-title { color: {{red}}; }
+.cu-card-hint { margin-top: 0; font-size: 12px; }
 .cu-card.cu-warn .cu-gauge-ring { -cu-arc: {{yellow}}; }
 .cu-card.cu-crit .cu-gauge-ring { -cu-arc: {{red}}; }
-.cu-card.cu-off .cu-gauge-ring  { -cu-arc: {{overlay1}}; }
-.cu-hint { font-size: 0.78em; color: {{overlay1}}; margin-top: 4px; }
+.cu-card.cu-off .cu-gauge-ring  { -cu-arc: {{subtext0}}; }
+.cu-hint { font-size: 12px; color: {{subtext0}}; margin-top: 0; }
 
 /* seções */
-.cu-section { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); }
-.cu-section-head { spacing: 8px; margin-bottom: 4px; }
-.cu-section-title { font-size: 0.72em; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: {{lavender}}; }
-.cu-section-note { font-size: 0.78em; color: {{subtext0}}; }
-.cu-section-body { spacing: 2px; }
-.cu-row { spacing: 8px; padding: 3px 0; }
-.cu-row-name { color: {{text}}; min-width: 76px; }
-.cu-row-val { font-size: 0.82em; color: {{subtext0}}; font-feature-settings: "tnum"; min-width: 62px; text-align: right; }
+.cu-section { margin-top: 8px; padding: 12px; border-radius: 16px; background-color: rgba({{surface0.rgb}}, 0.5); border: 1px solid rgba({{text.rgb}}, 0.10); }
+.cu-section-head { spacing: 8px; margin-bottom: 0; }
+.cu-section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.66px; color: {{subtext0}}; }
+.cu-section-note { font-size: 12px; font-weight: 400; color: {{subtext0}}; }
+.cu-section-body { spacing: 8px; }
+.cu-row { spacing: 8px; padding: 0; min-height: 24px; }
+.cu-row-name { color: {{text}}; font-size: 13px; font-weight: 700; min-width: 76px; }
+.cu-row-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: {{text}}; font-feature-settings: "tnum"; min-width: 62px; text-align: right; }
 .cu-ellipsis { max-width: 130px; }
 .cu-mbar-fixed { width: 84px; }
 .cu-row-val-wide { min-width: 92px; }
 
 /* gráficos (cores por propriedades -cu-*) */
-.cu-chart { height: 64px; -cu-s: {{lavender}}; -cu-h: {{teal}}; -cu-o: {{peach}}; -cu-t: {{text}}; -cu-grid: rgba({{overlay1.rgb}}, 0.45); -cu-label: {{subtext0}}; }
-.cu-mbar { height: 6px; min-width: 60px; -cu-track: rgba({{overlay1.rgb}}, 0.25); -cu-cc: {{lavender}}; -cu-ob: {{blue}}; }
-.cu-donut { width: 88px; height: 88px; margin-right: 10px;
-  -cu-a0: {{lavender}}; -cu-a1: {{blue}}; -cu-a2: {{teal}}; -cu-a3: {{peach}}; -cu-a4: {{mauve}}; -cu-a5: {{overlay1}};
+.cu-chart { height: 64px; -cu-s: {{blue}}; -cu-h: {{green}}; -cu-o: {{yellow}}; -cu-t: {{text}}; -cu-grid: rgba({{text.rgb}}, 0.12); -cu-label: {{subtext0}}; }
+.cu-mbar { height: 4px; min-width: 60px; -cu-track: {{surface1}}; -cu-cc: {{blue}}; -cu-ob: {{blue}}; }
+.cu-donut { width: 72px; height: 72px; margin-right: 10px;
+  -cu-a0: {{blue}}; -cu-a1: {{green}}; -cu-a2: {{yellow}}; -cu-a3: {{red}}; -cu-a4: {{text}}; -cu-a5: {{subtext0}};
   -cu-hole: {{mantle}}; -cu-label-strong: {{text}}; }
 .cu-donut-row { spacing: 4px; }
 .cu-donut-legend { spacing: 2px; }
-.cu-legend { spacing: 5px; margin-top: 4px; }
-.cu-legend-text { font-size: 0.78em; color: {{subtext0}}; margin-right: 8px; }
-.cu-dot { width: 9px; height: 9px; border-radius: 3px; }
-.cu-dot-s { background-color: {{lavender}}; } .cu-dot-h { background-color: {{teal}}; } .cu-dot-o { background-color: {{peach}}; }
-.cu-dot-t { background-color: {{text}}; } .cu-dot-cc { background-color: {{lavender}}; } .cu-dot-ob { background-color: {{blue}}; }
-.cu-dot-a0 { background-color: {{lavender}}; } .cu-dot-a1 { background-color: {{blue}}; } .cu-dot-a2 { background-color: {{teal}}; }
-.cu-dot-a3 { background-color: {{peach}}; } .cu-dot-a4 { background-color: {{mauve}}; } .cu-dot-a5 { background-color: {{overlay1}}; }
+.cu-legend { spacing: 4px; margin-top: 0; }
+.cu-legend-text { font-size: 12px; color: {{subtext0}}; margin-right: 8px; }
+.cu-dot { width: 8px; height: 8px; border-radius: 8px; }
+.cu-dot-s { background-color: {{blue}}; } .cu-dot-h { background-color: {{green}}; } .cu-dot-o { background-color: {{yellow}}; }
+.cu-dot-t { background-color: {{text}}; } .cu-dot-cc { background-color: {{blue}}; } .cu-dot-ob { background-color: {{blue}}; }
+.cu-dot-a0 { background-color: {{blue}}; } .cu-dot-a1 { background-color: {{green}}; } .cu-dot-a2 { background-color: {{yellow}}; }
+.cu-dot-a3 { background-color: {{red}}; } .cu-dot-a4 { background-color: {{text}}; } .cu-dot-a5 { background-color: {{subtext0}}; }
 
 /* rodapé */
-.cu-foot { spacing: 6px; margin-top: 10px; }
-.cu-btn { padding: 7px 12px; border-radius: 12px; font-weight: 700; color: {{text}}; background-color: rgba({{base.rgb}}, 0.72); border: 1px solid rgba({{text.rgb}}, 0.10); text-align: center; }
-.cu-btn:hover { background-color: rgba({{surface1.rgb}}, 0.85); }
-.cu-btn:focus { border-color: {{accent}}; }
+.cu-foot { spacing: 8px; margin-top: 8px; }
+.cu-btn-in { spacing: 8px; }
+.cu-btn-in StIcon { icon-size: 16px; }
+.cu-btn { height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 700; color: {{text}}; background-color: {{surface0}}; border: 0; text-align: center; }
+.cu-btn:hover { background-color: rgba({{blue.rgb}}, 0.16); }
+.cu-btn:focus { box-shadow: inset 0 0 0 2px {{blue}}; }

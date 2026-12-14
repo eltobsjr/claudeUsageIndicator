@@ -273,7 +273,7 @@ export function tickerSlotMs(nowMs, clock) {
 }
 
 /**
- * Decide se é hora de iniciar a sessão. Só dispara com dados frescos e sem sessão ativa, para nunca gastar cota
+ * Decide se é hora de iniciar a sessão. Só dispara sem sessão ativa (pelo último reset conhecido), para não gastar cota
  * à toa. Devolve {fire, reason}; reason: off | day | early | late | done | nodata | active | weekfull | broken | retry | go.
  * Contínuo: do horário inicial até o final, sempre que a sessão acaba, abre outra. Senão, uma vez por dia.
  */
@@ -293,12 +293,16 @@ export function tickerDecision({nowMs, cfg, data, lastFiredMs = 0, lastAttemptMs
         return no('late');
     if (!cfg.continuous && lastFiredMs >= slot)
         return no('done');
-    if (!data?.has_credentials || data.token_expired || !data.api_source || data.stale)
+    // Dado do cache (stale) ou token vencido NÃO bloqueiam: o token só é renovado quando o `claude` roda, e quem o
+    // roda é o próprio ticker. Exigir token válido travava o ticker de manhã (token vencido durante a noite).
+    // Vale o último reset conhecido: se ele já passou, a sessão acabou; um "ok" a mais com Haiku custa quase nada.
+    if (!data?.has_credentials || !data.api_source)
         return no('nodata');
     const resetMs = data.session?.reset_at ? new Date(data.session.reset_at).getTime() : 0;
     if (resetMs > nowMs)
         return no('active');
-    if ((data.week?.pct ?? 0) >= 100)
+    const weekResetMs = data.week?.reset_at ? new Date(data.week.reset_at).getTime() : 0;
+    if ((data.week?.pct ?? 0) >= 100 && !(weekResetMs && weekResetMs <= nowMs))
         return no('weekfull');
     if (strikes >= 1)   // o disparo anterior não abriu a janela: não insiste (só volta depois que houver sessão ativa)
         return no('broken');

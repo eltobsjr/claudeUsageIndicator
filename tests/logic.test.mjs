@@ -211,10 +211,24 @@ test('ticker: não dispara com sessão ativa, dados velhos, sem login ou semana 
     assert.equal(tickerDecision({nowMs: at(7), cfg, data: ativa}).reason, 'active');
     const velha = fresh({session: {pct: 3, reset_at: new Date(at(5)).toISOString()}});   // reset já passou
     assert.equal(tickerDecision({nowMs: at(7), cfg, data: velha}).fire, true);
-    for (const over of [{stale: true}, {api_source: false}, {token_expired: true}, {has_credentials: false}])
+    for (const over of [{api_source: false}, {has_credentials: false}])
         assert.equal(tickerDecision({nowMs: at(7), cfg, data: fresh(over)}).reason, 'nodata');
     assert.equal(tickerDecision({nowMs: at(7), cfg, data: null}).reason, 'nodata');
     assert.equal(tickerDecision({nowMs: at(7), cfg, data: fresh({week: {pct: 100}})}).reason, 'weekfull');
+    // semana esgotada, mas o reset semanal já passou (dado do cache): pode disparar
+    const semanaVelha = fresh({stale: true, week: {pct: 100, reset_at: new Date(at(5)).toISOString()}});
+    assert.equal(tickerDecision({nowMs: at(7), cfg, data: semanaVelha}).fire, true);
+});
+
+test('ticker: token vencido ou dado do cache não travam (o próprio disparo renova o token)', () => {
+    // manhã depois de uma noite parado: token venceu, a API não é chamada e o dado é o da véspera
+    const noite = fresh({stale: true, token_expired: true, session: {pct: 80, reset_at: new Date(at(1)).toISOString()}});
+    assert.deepEqual(tickerDecision({nowMs: at(6, 1), cfg, data: noite}), {fire: true, reason: 'go'});
+    for (const over of [{stale: true}, {token_expired: true}])
+        assert.equal(tickerDecision({nowMs: at(7), cfg, data: fresh(over)}).fire, true);
+    // mas, se o último reset conhecido ainda está no futuro, a sessão segue ativa
+    const ativaCache = fresh({stale: true, token_expired: true, session: {pct: 10, reset_at: new Date(at(9)).toISOString()}});
+    assert.equal(tickerDecision({nowMs: at(7), cfg, data: ativaCache}).reason, 'active');
 });
 
 test('ticker: espera entre tentativas que falharam', () => {

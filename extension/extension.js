@@ -33,7 +33,9 @@ function makeRing(cls) {
         const cr = a.get_context();
         const [w, h] = a.get_surface_size();
         const node = a.get_theme_node();
-        const lw = Math.max(2, Math.min(w, h) * (Math.min(w, h) > 30 && Math.min(w, h) < 60 ? 0.095 : 0.13));
+        // traço do padrão Eltob: 4 px no anel da barra (40), 6 px no do popup (72); nos pequenos, proporcional
+        const m = Math.min(w, h);
+        const lw = m >= 60 ? 6 : m > 30 ? 4 : Math.max(2, m * 0.13);
         const r = Math.min(w, h) / 2 - lw / 2 - 1;
         const cx = w / 2, cy = h / 2;
         cr.setLineWidth(lw);
@@ -354,7 +356,7 @@ class ClaudeIndicator extends PanelMenu.Button {
         // cabeçalho
         const head = new St.BoxLayout({style_class: 'cu-head'});
         const av = new St.Bin({style_class: 'cu-avatar', y_align: Clutter.ActorAlign.CENTER, child: new St.Icon({
-            gicon: Gio.icon_new_for_string(GLib.build_filenamev([this._ext.path, 'icons', 'chat-symbolic.svg'])),
+            gicon: Gio.icon_new_for_string(GLib.build_filenamev([this._ext.path, 'icons', 'claude-symbolic.svg'])),
             style_class: 'cu-avatar-icon',
         })});
         const titles = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'cu-titles'});
@@ -379,11 +381,12 @@ class ClaudeIndicator extends PanelMenu.Button {
         for (const c of this._cards)
             rings.add_child(c.box);
         this._root.add_child(rings);
-        // a nota do traço branco fica dentro do cartão da sessão, embaixo do "reinicia em"
-        this._paceHint = label('', 'cu-hint cu-card-hint', {x_align: Clutter.ActorAlign.CENTER});
-        this._paceHint.clutter_text.set_line_wrap(true);
-        this._paceHint.clutter_text.set_line_alignment(Pango.Alignment.CENTER);
-        this._cards[0].box.add_child(this._paceHint);
+        // cada cartão diz só quando a cota acaba no ritmo atual (some quando não há alerta)
+        for (const c of this._cards) {
+            c.hint = label('', 'cu-hint cu-card-hint', {x_align: Clutter.ActorAlign.CENTER});
+            c.hint.visible = false;
+            c.box.add_child(c.hint);
+        }
 
         // blocos dinâmicos
         this._modelsBlock = this._makeSection(_('Consumo por modelo'));
@@ -393,9 +396,12 @@ class ClaudeIndicator extends PanelMenu.Button {
 
         // rodapé
         const foot = new St.BoxLayout({style_class: 'cu-foot'});
-        for (const [text, fn] of [[_('Atualizar agora'), () => this._tick(true)],
-            [_('Preferências'), () => { this.menu.close(); this._ext.openPreferences(); }]]) {
-            const b = new St.Button({label: text, can_focus: true, x_expand: true, style_class: 'cu-btn'});
+        for (const [text, icon, fn] of [[_('Atualizar agora'), 'view-refresh-symbolic', () => this._tick(true)],
+            [_('Preferências'), 'preferences-system-symbolic', () => { this.menu.close(); this._ext.openPreferences(); }]]) {
+            const inner = new St.BoxLayout({style_class: 'cu-btn-in', x_align: Clutter.ActorAlign.CENTER});
+            inner.add_child(new St.Icon({icon_name: icon, icon_size: 16, y_align: Clutter.ActorAlign.CENTER}));
+            inner.add_child(new St.Label({text, y_align: Clutter.ActorAlign.CENTER}));
+            const b = new St.Button({child: inner, can_focus: true, x_expand: true, style_class: 'cu-btn', accessible_name: text});
             b.connect('clicked', fn);
             foot.add_child(b);
         }
@@ -637,7 +643,8 @@ class ClaudeIndicator extends PanelMenu.Button {
                 } else {
                     w.val.text = `${r.value}%`;
                     w.val.style_class = `cu-bar-val cu-${r.level}`;
-                    w.tri.visible = r.alert;
+                    w.tri.visible = false;   // no padrão, o ritmo alto pinta a legenda de amarelo (sem o triângulo)
+                    w.time.style_class = r.alert ? 'cu-bar-time cu-warn' : 'cu-bar-time';
                     w.time.text = r.reset;
                     w.time.visible = r.reset !== '';
                     w.ring.cu.empty = false;
@@ -674,23 +681,20 @@ class ClaudeIndicator extends PanelMenu.Button {
             c.val.text = `${L.shown(w.pct, cfg.valueMode)}%`;
             c.cap.text = used ? _('USADO') : _('RESTAM');
             c.reset.text = resetMs ? _('reinicia em %s').format(L.countdown((resetMs - nowMs) / 1000)) : '';
-            c.chip.text = cfg.showPace && L.paceAlert(p) ? L.paceText(p) : '';
+            c.chip.text = cfg.showPace && L.paceAlert(p) ? L.paceText(p).toLocaleUpperCase() : '';
             c.chip.visible = c.chip.text !== '';
             c.ring.cu.empty = false;
             c.ring.cu.frac = used ? w.pct / 100 : (100 - w.pct) / 100;
             c.ring.cu.tick = p ? (used ? p.expectedUsed : 100 - p.expectedUsed) / 100 : null;
             c.ring.queue_repaint();
         });
-        const hints = [];
         wins.forEach((w, i) => {
             const p = w.pct == null ? null : L.pace({usedPct: w.pct, resetAtMs: w.reset_at ? new Date(w.reset_at).getTime() : 0,
                 windowSec: windowSecs[i], nowMs});
-            if (cfg.showPace && L.paceAlert(p) && p.emptyInSec)
-                hints.push(`${i === 0 ? _('Sessão') : _('Semana')}: ${_('acaba em ≈ %s').format(L.countdown(p.emptyInSec))}`);
+            const hint = this._cards[i].hint;
+            hint.text = cfg.showPace && L.paceAlert(p) && p.emptyInSec ? _('acaba em ≈ %s').format(L.countdown(p.emptyInSec)) : '';
+            hint.visible = hint.text !== '';
         });
-        this._paceHint.text = hints.length
-            ? `${_('Traço branco: onde deveria estar.')} ${hints.join(' · ')} (${_('estimativa')})`
-            : _('Traço branco: onde deveria estar.');
     }
 
     _renderModels(cfg, cons) {
