@@ -15,6 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import * as L from './logic.js';
 import {Tema} from './tema.js';
+import {roda} from './base.js';
 import {painel} from './painel.js';
 
 const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'claude-usage']);
@@ -197,6 +198,8 @@ function dot(cls) {
 }
 
 // St.BoxLayout: `orientation` no GNOME 48+, `vertical` antes disso.
+const CONSULTA_S = 60;
+
 function isBoxVertical(box) {
     return box.orientation !== undefined ? box.orientation === Clutter.Orientation.VERTICAL : box.vertical;
 }
@@ -469,15 +472,22 @@ class ClaudeIndicator extends PanelMenu.Button {
         const argv = ['python3', script];
         if (force)
             argv.push('--force');
-        try {
-            Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE)
-                .wait_async(this._cancel, () => {
-                    if (!this._destroyed)
-                        this._loadData();
-                });
-        } catch (_e) {
-            this._loadData();
+        // uma consulta por vez; o pedido feito na mão no meio de outra roda logo depois dela
+        if (this._consultando) {
+            this._depois ||= force;
+            return;
         }
+        this._consultando = true;
+        roda(argv, {limite: CONSULTA_S, cancela: this._cancel}).then(() => {
+            this._consultando = false;
+            if (this._destroyed)
+                return;
+            this._loadData();
+            if (this._depois) {
+                this._depois = false;
+                this._tick(true);
+            }
+        }).catch(logError);
     }
 
     _loadData() {
@@ -560,12 +570,14 @@ class ClaudeIndicator extends PanelMenu.Button {
             // sem ferramentas, sem plugins/hooks/MCP e sem gravar a conversa: só uma mensagem curta
             const proc = launcher.spawnv([claude, '-p', 'ok', '--model', 'haiku', '--tools', '', '--no-session-persistence',
                 '--disable-slash-commands', '--setting-sources', '', '--strict-mcp-config', '--system-prompt', 'Responda apenas: ok']);
-            const kill = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 90, () => {
+            let kill = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 90, () => {
+                kill = 0;
                 proc.force_exit();
                 return GLib.SOURCE_REMOVE;
             });
             proc.wait_check_async(null, (p, res) => {
-                GLib.source_remove(kill);
+                if (kill)
+                    GLib.source_remove(kill);
                 let ok = false;
                 try {
                     ok = p.wait_check_finish(res);

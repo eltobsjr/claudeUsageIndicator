@@ -101,3 +101,15 @@
 .cu-btn { height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 700; color: {{text}}; background-color: {{surface0}}; border: 0; text-align: center; }
 .cu-btn:hover { background-color: rgba({{blue.rgb}}, 0.16); }
 .cu-btn:focus { box-shadow: inset 0 0 0 2px {{blue}}; }
+
+/* @tema moldura */
+/* Só aparência, com as mesmas peças do Clássico. Gerado por eltob-ui/scripts/desenho.py: mude lá. */
+.cu-title { font-size: 18px; }
+.cu-sub, .cu-hint, .cu-card-reset, .cu-section-note { font-size: 13px; }
+.cu-section-title, .cu-card-title { font-size: 13px; letter-spacing: 0; }
+.cu-avatar { border-radius: 14px; }
+.cu-card, .cu-section { background-color: rgba({{veu.rgb}}, 0.07); border: 1px solid transparent; border-radius: 18px; }
+.cu-btn { background-color: rgba({{veu.rgb}}, 0.09); border-radius: 14px; }
+.cu-btn:hover { background-color: rgba({{veu.rgb}}, 0.17); }
+.cu-btn:focus { box-shadow: inset 0 0 0 2px {{accent}}; }
+/* @fim */

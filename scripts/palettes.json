@@ -131,7 +131,11 @@
     "sky": "#a9b8ef",
     "accent": "#eeb572",
     "accent_ink": "#1d1406",
-    "accent_text": "#eeb572"
+    "accent_text": "#eeb572",
+    "contorno": "#7d86ab",
+    "apagado": "#6e7699",
+    "veu": "#cad3f5",
+    "fosso": "#141624"
    }
   }
  }
