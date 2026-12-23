@@ -74,14 +74,44 @@ def theme_values(theme):
     out.update({f'radius.{k}': v for k, v in geo['radius'].items()}, menu_width=geo['menu_width'])
     return out, rgb
 
-def render_css(template, theme, title):
-    vals, rgb = theme_values(theme)
+def fill(template, vals, rgb):
     def sub(m):
         key = m.group(1)
         if key.endswith('.rgb'): return rgb[key[:-4]]
         if key not in vals: raise SystemExit(f'token desconhecido no template: {{{{{key}}}}}')
         return str(vals[key])
-    body = re.sub(r'\{\{([\w.]+)\}\}', sub, template)
+    return re.sub(r'\{\{([\w.]+)\}\}', sub, template)
+
+def scope(css, root):
+    """Põe `root` na frente de cada seletor: o tema só vale quando a raiz da tela tem essa classe."""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    out = []
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        body = ' '.join(body.split())
+        if body:
+            out.append(', '.join(f'{root} {s.strip()}' for s in sel.split(',') if s.strip()) + ' { ' + body + ' }')
+    return '\n'.join(out) + '\n'
+
+def split_themes(template):
+    """`/* @tema nome */ ... /* @fim */` são regras só daquele tema; o resto vale para todos."""
+    only = {}
+    def cut(m):
+        only[m.group(1)] = only.get(m.group(1), '') + m.group(2)
+        return ''
+    return re.sub(r'/\* @tema (\w+) \*/(.*?)/\* @fim \*/\n?', cut, template, flags=re.S), only
+
+def render_css(template, theme, title):
+    vals, rgb = theme_values(theme)
+    ident = re.search(r'/\* @id ([\w-]+) \*/\n?', template)
+    template = re.sub(r'/\* @id [\w-]+ \*/\n?', '', template)
+    common, only = split_themes(template)
+    body = fill(common, vals, rgb)
+    if ident:
+        for name, extra in DATA.get('themes', {}).items():
+            tv = dict(vals, **extra['colors'])
+            tv.update(ok=tv['green'], warn=tv['yellow'], crit=tv['red'], off=tv['subtext0'], accent_press=mix(tv['accent'], tv['base'], .18))
+            trgb = {k: ', '.join(map(str, hex_rgb(v))) for k, v in tv.items() if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v)}
+            body += f"\n/* ==== tema {extra['label']} ==== */\n" + scope(fill(common + only.get(name, ''), tv, trgb), f'.tema-{name}-{ident.group(1)}')
     mode = 'destaque do GNOME (fixado na instalação)' if theme.get('follow_system_accent') else theme['accent']
     head = (f"/* {title} — gerado pelo instalador (eltob-setup.py).\n"
             f"   Paleta: {DATA['palettes'][theme['palette']]['label']} · destaque: {mode}.\n"
@@ -127,6 +157,7 @@ class Ui:
             if not raw: return default
             if raw in ('s', 'sim', 'y', 'yes'): return True
             if raw in ('n', 'nao', 'não', 'no'): return False
+            self.say('   Responda s ou n.')
     def text(self, title, default, check=None):
         if not self.on: return default
         while True:

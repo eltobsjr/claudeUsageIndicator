@@ -14,6 +14,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import * as L from './logic.js';
+import {Tema} from './tema.js';
+import {painel} from './painel.js';
 
 const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'claude-usage']);
 const USAGE_FILE = GLib.build_filenamev([DATA_DIR, 'usage.json']);
@@ -801,11 +803,13 @@ export default class ClaudeUsageExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._posHandler = this._settings.connect('changed::panel-position', () => this._reposition());
+        this._tema = new Tema('claude-usage');
         this._create();
     }
 
     _create() {
-        this._indicator = new ClaudeIndicator(this);
+        const ind = this._indicator = new ClaudeIndicator(this);
+        ind.eltobPainel = p => painel(ind, p, () => this._tema?.nome !== 'atual');
         switch (this._settings.get_string('panel-position')) {
         case 'left':
             Main.panel.addToStatusArea(this.uuid, this._indicator, -1, 'left');
@@ -832,6 +836,8 @@ export default class ClaudeUsageExtension extends Extension {
         }
         this._indicator?.destroy();
         this._indicator = null;
+        this._tema?.destroy();
+        this._tema = null;
         this._settings = null;
     }
 }

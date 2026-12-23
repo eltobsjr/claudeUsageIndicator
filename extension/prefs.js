@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {clampThresholds, parseClock} from './logic.js';
+import {grupoTema} from './tema-prefs.js';
 
 // ComboRow ligado a uma chave enum do GSettings (opções: [[nick, rótulo], ...])
 function comboRow(settings, key, title, options, subtitle = '') {
@@ -32,6 +33,7 @@ export default class ClaudeUsagePrefs extends ExtensionPreferences {
             icon_name: 'preferences-desktop-display-symbolic',
         });
         window.add(page);
+        page.add(grupoTema('claude-usage'));
 
         const panelGroup = new Adw.PreferencesGroup({
             title: _('Barra superior'),
