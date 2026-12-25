@@ -565,7 +565,7 @@ class ClaudeIndicator extends PanelMenu.Button {
             }
         };
         try {
-            const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE});
+            const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE | Gio.SubprocessFlags.INHERIT_FDS});
             launcher.set_cwd(cwd);
             // sem ferramentas, sem plugins/hooks/MCP e sem gravar a conversa: só uma mensagem curta
             const proc = launcher.spawnv([claude, '-p', 'ok', '--model', 'haiku', '--tools', '', '--no-session-persistence',

@@ -58,7 +58,8 @@ export function roda(argv, {limite = 15, cancela = null} = {}) {
         const r = {ok: false, codigo: -1, saida: '', erro: '', estourou: false, cancelado: false};
         let proc;
         try {
-            proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+            // INHERIT_FDS: sem ele o GLib copia o GNOME inteiro (fork) e a tela para uns 11 ms a cada programa; com ele, 0,4 ms
+            proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE | Gio.SubprocessFlags.INHERIT_FDS);
         } catch (e) {
             resolve({...r, erro: e.message});
             return;
